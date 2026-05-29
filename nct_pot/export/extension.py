@@ -1,12 +1,14 @@
 
-# ============================================================================
-# BULK EXPORT MODULE (Add to nct_pot_api.py)
-# ============================================================================
+"""Bulk export extensions for NCT-POT Drugs."""
 
 import csv
 import io
+import json
 from fastapi import Response
 from fastapi.responses import StreamingResponse
+
+from nct_pot.datastore import NCTPOTDataStore
+
 
 class BulkExporter:
     """Export query results to CSV, TSV, or JSON formats."""

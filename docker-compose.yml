@@ -1,13 +1,12 @@
-version: '3.8'
-
 services:
   nct-pot-api:
-    build: .
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
     container_name: nct-pot-drugs-api
     ports:
       - "8000:8000"
     volumes:
-      # Mount your local data directory containing TSV files
       - ./data:/app/data
     environment:
       - PYTHONUNBUFFERED=1

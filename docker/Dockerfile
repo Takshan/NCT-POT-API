@@ -11,8 +11,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy application code
-COPY . .
+# Copy application package
+COPY nct_pot/ ./nct_pot/
+
+# Copy scripts
+COPY scripts/entrypoint.sh ./entrypoint.sh
+COPY scripts/download_data.sh ./download_data.sh
 
 # Create data directory
 RUN mkdir -p /app/data

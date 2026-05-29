@@ -17,13 +17,11 @@ import json
 import csv
 from pathlib import Path
 
-# Add parent dir to path to import the API module
-sys.path.insert(0, str(Path(__file__).parent))
-
 try:
-    from nct_pot_api import NCTPOTDataStore, BulkExporter
+    from nct_pot.datastore import NCTPOTDataStore
+    from nct_pot.export.extension import BulkExporter
 except ImportError as e:
-    print(f"Error: Cannot import from nct_pot_api.py. Make sure it's in the same directory.")
+    print(f"Error: Cannot import NCT-POT modules. Make sure the package is installed.")
     print(f"Details: {e}")
     sys.exit(1)
 

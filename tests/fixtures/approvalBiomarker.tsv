@@ -1,0 +1,2 @@
+id	name	symbol_geneHgnc	fused__symbol_geneHgnc	proteinAlteringVariant	structuralVariant__name@seqOnt	functionalEffect__name@seqOnt	originOfVariant__name@seqOnt
+DABM-TEST-001		KRAS		G12C		gain_of_function_variant	somatic_variant

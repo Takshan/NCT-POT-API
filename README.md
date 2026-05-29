@@ -1,99 +1,140 @@
 # NCT-POT Drugs Search API
 
-A **FastAPI**-based search service and CLI for the **NCT Precision Oncology Thesaurus (NCT-POT) Drugs** dataset. It provides searchable endpoints for drugs, molecular targets, biomarkers, drug classes, and approved indications — with automatic data download on first run.
+A **FastAPI**-based search service and unified CLI for the **NCT Precision Oncology Thesaurus (NCT-POT) Drugs** dataset. It provides searchable endpoints for drugs, molecular targets, biomarkers, drug classes, and approved indications — with automatic data download on first run.
 
 ## Features
 
-- **Drug Search** – Find drugs by name or synonym
-- **Target Search** – Discover all drugs targeting a specific gene/protein (e.g., `KRAS`, `EGFR`, `ALK`)
-- **Drug Class Search** – Browse by therapeutic class (e.g., *checkpoint inhibitor*, *tyrosine kinase inhibitor*)
-- **Biomarker Search** – Query approved indications by biomarker (e.g., `KRAS G12C`, `BRAF V600E`) with optional cancer-type filtering
-- **Combination Search** – Identify drug pairs for clinical-trial design
-- **Full Drug Details** – Complete relational data for any drug ID
-- **Auto-Download** – TSV data is fetched automatically from the upstream repository on first startup
-- **Interactive Docs** – Auto-generated OpenAPI/Swagger UI at `/docs`
+- **🔍 Drug Search** – Find drugs by name or synonym
+- **🧬 Target Search** – Discover all drugs targeting a specific gene/protein (e.g., `KRAS`, `EGFR`, `ALK`)
+- **💊 Drug Class Search** – Browse by therapeutic class (e.g., *checkpoint inhibitor*, *tyrosine kinase inhibitor*)
+- **🧪 Biomarker Search** – Query approved indications by biomarker (e.g., `KRAS G12C`, `BRAF V600E`) with optional cancer-type filtering
+- **⚗️ Combination Search** – Identify drug pairs for clinical-trial design
+- **📋 Full Drug Details** – Complete relational data for any drug ID
+- **⬇️ Auto-Download** – TSV data is fetched automatically from the upstream repository on first startup
+- **📖 Interactive Docs** – Auto-generated OpenAPI/Swagger UI at `/docs`
+- **🖥️ Unified CLI** – One command-line tool for server, search, tests, notebooks, and data management
 
-## Quick Start (Docker — Recommended)
+---
 
-The fastest way to run the API is with Docker Compose. The container automatically downloads the required TSV files on startup.
+## Quick Start
+
+### Docker (Recommended)
 
 ```bash
-# Clone the repository
 git clone <your-repo-url>
 cd nct-pot
-
-# Start the service
 docker-compose up --build -d
 
 # Wait ~20 s for data download, then open interactive docs
 open http://localhost:8000/docs
 ```
 
-### Health Check
+### Local Installation
 
 ```bash
-curl http://localhost:8000/stats
+# Install package + dependencies
+pip install -e ".[notebook]"
+
+# Download data
+nct-pot download --output-dir ./data
+
+# Start the API server
+nct-pot serve
+
+# Or run tests
+nct-pot test
 ```
 
-Expected response:
+---
+
+## CLI Reference
+
+The `nct-pot` command is the primary interface for everything in this project.
+
+```bash
+nct-pot --help
+```
+
+### Commands
+
+| Command | Description | Example |
+|---------|-------------|---------|
+| `serve` | Start the FastAPI server | `nct-pot serve --port 8000` |
+| `search drug <query>` | Search drugs by name or synonym | `nct-pot search drug sotorasib` |
+| `search target <sym>` | Search by target gene/protein | `nct-pot search target KRAS` |
+| `search class <name>` | Search by drug class | `nct-pot search class "kinase inhibitor"` |
+| `search biomarker <name>` | Search by biomarker | `nct-pot search biomarker "KRAS G12C" --cancer-type NSCLC` |
+| `drug <id>` | Get full details for a drug ID | `nct-pot drug DRUG-000001` |
+| `download` | Download NCT-POT TSV data | `nct-pot download --output-dir ./data` |
+| `test` | Run the pytest suite | `nct-pot test -v` |
+| `notebook` | Launch Jupyter notebook | `nct-pot notebook` |
+| `stats` | Show database statistics | `nct-pot stats` |
+| `mcp` | Start the MCP server | `nct-pot mcp` |
+
+All commands also work via `python -m nct_pot.cli <command> ...`.
+
+### MCP Server
+
+The `nct-pot mcp` command starts a [Model Context Protocol](https://modelcontextprotocol.io) server over stdio, allowing AI assistants (Claude, Cursor, etc.) to query the NCT-POT database directly.
+
+**Exposed tools:**
+- `search_drugs(query, limit)` — Search drugs by name or synonym
+- `search_by_target(target_symbol)` — Find drugs targeting a gene/protein
+- `search_by_drug_class(class_name)` — Find drugs by therapeutic class
+- `search_by_biomarker(biomarker, cancer_type)` — Search by biomarker
+- `search_combinations(class1, class2)` — Find drug combinations
+- `get_drug_details(drug_id)` — Get full drug details
+- `get_stats()` — Database statistics
+
+**Example integration with Claude Desktop:**
+Add to your `claude_desktop_config.json`:
 ```json
 {
-  "drugs": 881,
-  "drug_classes": 367,
-  "targets": 706,
-  "approvals": 18,
-  "biomarkers": 8
+  "mcpServers": {
+    "nct-pot": {
+      "command": "nct-pot",
+      "args": ["mcp"]
+    }
+  }
 }
 ```
 
-### Stopping
+### CLI Examples
 
 ```bash
-docker-compose down
+# Start server on custom port
+nct-pot serve --host 0.0.0.0 --port 8080
+
+# Search for a drug
+nct-pot search drug "nivolumab"
+
+# Find all drugs targeting EGFR
+nct-pot search target EGFR
+
+# Find drugs by class
+nct-pot search class "checkpoint inhibitor"
+
+# Biomarker-driven query with cancer filter
+nct-pot search biomarker "BRAF V600E" --cancer-type "Melanoma"
+
+# Get complete drug record
+nct-pot drug DRUG-000001
+
+# Check what is loaded in the database
+nct-pot stats
+
+# Run the full test suite
+nct-pot test
+
+# Launch the exploratory notebook
+nct-pot notebook
 ```
 
-Data downloaded into `./data/` persists across restarts via a bind mount.
-
-## Manual Setup
-
-If you prefer to run locally without Docker:
-
-### Prerequisites
-
-- Python **3.8+**
-- `pip`
-
-### Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-Or manually:
-```bash
-pip install fastapi uvicorn pandas pydantic python-multipart
-```
-
-### Data Setup
-
-By default the API looks for TSV files in `./data/`.  
-You have two options:
-
-**Option A – Automatic download**
-```bash
-bash download_data.sh ./data
-```
-
-**Option B – Manual download**
-Download the 14 TSV files from [`https://github.com/Takshan/NCT-POT/tree/main/drugs/tsv`](https://github.com/Takshan/NCT-POT/tree/main/drugs/tsv) and place them in `./data/`.
-
-### Run the Server
-
-```bash
-python nct_pot_api.py --server --host 0.0.0.0 --port 8000
-```
+---
 
 ## API Endpoints
+
+Once the server is running (via `nct-pot serve` or Docker), the following REST endpoints are available:
 
 | Endpoint | Method | Parameters | Description |
 |----------|--------|------------|-------------|
@@ -106,7 +147,7 @@ python nct_pot_api.py --server --host 0.0.0.0 --port 8000
 | `/drug/{drug_id}` | GET | `drug_id` (path) | Full relational details for a drug |
 | `/stats` | GET | — | Row counts for all loaded tables |
 
-### Example Queries
+### Example API Queries
 
 ```bash
 # Drug search
@@ -125,36 +166,14 @@ curl "http://localhost:8000/search/combinations?class1=checkpoint%20inhibitor&cl
 curl "http://localhost:8000/drug/DRUG-000001"
 ```
 
-## CLI Usage
-
-The same Python module doubles as a command-line tool:
-
-```bash
-# Search drugs
-python nct_pot_api.py --search-drug "nivolumab"
-
-# Search by target
-python nct_pot_api.py --search-target "EGFR"
-
-# Search by drug class
-python nct_pot_api.py --search-class "tyrosine kinase inhibitor"
-
-# Search by biomarker + cancer type
-python nct_pot_api.py --search-biomarker "KRAS G12C" --cancer-type "Lung"
-
-# Get specific drug details
-python nct_pot_api.py --drug-id "DRUG-000001"
-
-# Start the server
-python nct_pot_api.py --server --host 0.0.0.0 --port 8000
-```
+---
 
 ## Python SDK
 
 You can import the data store directly into your own scripts:
 
 ```python
-from nct_pot_api import NCTPOTDataStore
+from nct_pot.datastore import NCTPOTDataStore
 
 # Initialize store
 store = NCTPOTDataStore(data_dir="./data")
@@ -171,6 +190,21 @@ biomarker_results = store.search_by_biomarker("BRAF V600E", cancer_type="Melanom
 # Full details
 details = store.get_drug_details("DRUG-000001")
 ```
+
+---
+
+## Notebooks
+
+An exploratory Jupyter notebook is included in `notebooks/`:
+
+```bash
+# Launch via CLI
+nct-pot notebook
+```
+
+Generated plots and exports are saved to `images/`.
+
+---
 
 ## Data Model
 
@@ -206,22 +240,46 @@ approval ──┬── approval_oncotree ── oncotree (cancer types)
 | `approval_approvalBiomarker.tsv` | ~10 | Approval-to-biomarker mappings |
 | `drugProduct_manufacturer.tsv` | ~31 | Product-to-manufacturer mappings |
 
+---
+
 ## Project Structure
 
 ```
 nct-pot/
-├── nct_pot_api.py              # Main API + CLI + data store
-├── requirements.txt            # Python dependencies
-├── Dockerfile                  # Container image
-├── docker-compose.yml          # Docker Compose service definition
-├── entrypoint.sh               # Container startup script (auto-download + serve)
-├── download_data.sh            # Bash data downloader
-├── setup.sh                    # Legacy local setup script
-├── bulk_export_cli.py          # Standalone bulk-export utility
-├── bulk_export_extension.py    # Export-format extensions
-├── data/                       # TSV data directory (auto-populated)
-└── README.md                   # This file
+├── nct_pot/                    # Python package
+│   ├── __init__.py
+│   ├── models.py               # Dataclasses (Drug, DrugClass, ...)
+│   ├── datastore.py            # NCTPOTDataStore loader + search
+│   ├── api.py                  # FastAPI application
+│   ├── cli.py                  # Unified CLI entrypoint
+│   └── export/
+│       ├── extension.py        # BulkExporter (CSV/TSV/JSON)
+│       └── bulk_cli.py         # Standalone bulk-export CLI
+├── scripts/
+│   ├── download_data.sh        # Automatic TSV downloader
+│   ├── entrypoint.sh           # Docker startup script
+│   ├── setup.sh                # Local setup helper
+│   └── merge_api.sh            # Utility script
+├── notebooks/
+│   └── NCT_POT_Drugs_Analysis.ipynb
+├── images/                     # Generated plots (.gitkeep)
+├── data/                       # TSV data directory (gitignored)
+├── docker/
+│   └── Dockerfile
+├── tests/                      # Pytest suite (46 tests)
+│   ├── conftest.py
+│   ├── test_models.py
+│   ├── test_datastore.py
+│   ├── test_api.py
+│   └── fixtures/               # Minimal test dataset
+├── docker-compose.yml
+├── requirements.txt
+├── pyproject.toml
+├── README.md
+└── .gitignore
 ```
+
+---
 
 ## Docker Details
 
@@ -229,9 +287,23 @@ The Dockerfile is based on `python:3.11-slim` and includes:
 
 - **System deps**: `gcc`, `curl`, `wget`, `git`
 - **Python deps**: FastAPI, Uvicorn, Pandas, Pydantic
-- **Entrypoint**: `entrypoint.sh` checks for `./data/drug.tsv`; if missing, it runs `download_data.sh` to fetch all 14 TSV files from the upstream repo before starting Uvicorn.
+- **Entrypoint**: `scripts/entrypoint.sh` checks for `./data/drug.tsv`; if missing, it runs `scripts/download_data.sh` to fetch all 14 TSV files before starting Uvicorn.
 - **Health check**: `GET /stats` every 30 s
 - **Port**: `8000`
+
+### Docker Compose
+
+```bash
+# Start
+docker-compose up --build -d
+
+# Stop
+docker-compose down
+```
+
+Data downloaded into `./data/` persists across restarts via a bind mount.
+
+---
 
 ## Data Source & License
 
@@ -245,27 +317,35 @@ The underlying dataset is the **NCT Precision Oncology Thesaurus Drugs** from th
 > - Email the TMO Heidelberg team before using the content
 > - Not use it for direct clinical decision-making without expert verification
 
+---
+
 ## Citation
 
 If you use this data or API in research, cite:
 
 > Kreutzfeldt S, Knurr A, Hübschmann D, Horak P, Fröhling S. **NCT Precision Oncology Thesaurus Drugs — a Curated Database for Drugs, Drug Classes, and Drug Targets in Precision Cancer Medicine.** medRxiv 2022.09.11.22279783. doi:10.1101/2022.09.11.22279783
 
+---
+
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
-| `SyntaxError: illegal target for annotation` | Invalid `@` in dataclass field names | Already patched — pull latest `nct_pot_api.py` |
+| `SyntaxError: illegal target for annotation` | Invalid `@` in dataclass field names | Already patched — pull latest code |
 | Container restarts with `unexpected EOF` | Malformed inline `entrypoint.sh` in Dockerfile | Already patched — `entrypoint.sh` is now a standalone file |
 | `Read-only file system` during download | `docker-compose.yml` had `:ro` mount | Already patched — volume is now writable |
 | `KeyError: 'id_oncotree'` | Wrong column name in biomarker search | Already patched — uses `code_oncotree` |
 | `✗ (download failed)` for all files | Wrong GitHub org or missing `/tsv/` path | Already patched — points to `Takshan/NCT-POT` (mirror of `TMO-HD/NCT-POT`) |
 | Only `drug.tsv` downloads, then script exits | `set -e` + bash arithmetic `((0))` returns 1 | Already patched — `set -e` removed from `download_data.sh` |
 
+---
+
 ## License
 
 - **API Code**: MIT 
 - **NCT-POT Data**: CC-BY-NC 4.0 International (non-commercial use only)
+
+---
 
 ## Contact
 

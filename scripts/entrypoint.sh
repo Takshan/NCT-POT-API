@@ -13,4 +13,4 @@ if [ ! -f "/app/data/drug.tsv" ]; then
     echo "Starting API anyway (searches will return empty)..."
 fi
 
-exec python nct_pot_api.py --server --host 0.0.0.0 --port 8000
+exec python -m nct_pot.cli serve --host 0.0.0.0 --port 8000

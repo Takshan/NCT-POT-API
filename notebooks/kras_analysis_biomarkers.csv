@@ -1,0 +1,2 @@
+approval_id,agency,approval_date,biomarker_name,gene_symbol,protein_variant,functional_effect,cancer_types
+DPAP-000009,FDA,2021-01-01T00:00:00Z,,KRAS,G12C,gain_of_function_variant,NSCLC

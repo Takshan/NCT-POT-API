@@ -1,0 +1,4 @@
+id	linked__id	status	name	synonyms	usage	symbols_drugTarget	id@ncit	def@ncit	codes_atc
+DRUG-TEST-001		curated	Test Drug One	Test-One#TD1	clinical	KRAS	C123456	A test drug for unit testing.	
+DRUG-TEST-002		curated	Test Drug Two	Test-Two#TD2	preclinical	EGFR	C654321	Another test drug.	
+DRUG-TEST-003		curated	Test Drug Three	Test-Three#TD3	clinical	KRAS#EGFR	C111111	Combination test drug.	
