@@ -9,6 +9,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from nct_pot.datastore import NCTPOTDataStore
 from nct_pot.models import SearchResult
 
+# Import MCP server for optional SSE mount
+try:
+    from nct_pot.mcp_server import mcp as _mcp
+    _HAS_MCP = True
+except Exception:
+    _HAS_MCP = False
+
 # ============================================================================
 
 app = FastAPI(
@@ -129,3 +136,8 @@ async def get_stats():
 
 
 # ============================================================================
+# MCP SSE Endpoint
+# ============================================================================
+
+if _HAS_MCP:
+    app.mount("/mcp", _mcp.sse_app())

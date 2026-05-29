@@ -75,7 +75,51 @@ All commands also work via `python -m nct_pot.cli <command> ...`.
 
 ### MCP Server
 
-The `nct-pot mcp` command starts a [Model Context Protocol](https://modelcontextprotocol.io) server over stdio, allowing AI assistants (Claude, Cursor, etc.) to query the NCT-POT database directly.
+Two transport modes are supported:
+
+#### 1. HTTP/SSE (recommended for LM Studio)
+
+The FastAPI server (`nct-pot serve`) exposes an MCP endpoint at `/mcp`. Use any MCP HTTP client (e.g., `mcp-remote`) to connect.
+
+```bash
+# Terminal 1 — start the API server
+nct-pot serve
+```
+
+**LM Studio config** (using `mcp-remote`):
+```json
+{
+  "mcpServers": {
+    "nct-pot": {
+      "command": "mcp-remote",
+      "args": [
+        "http://localhost:8000/mcp",
+        "--allow-http"
+      ]
+    }
+  }
+}
+```
+
+#### 2. stdio (recommended for Claude Desktop)
+
+A dedicated stdio MCP server that AI assistants can spawn directly.
+
+```bash
+nct-pot mcp
+```
+
+**Claude Desktop config**:
+```json
+{
+  "mcpServers": {
+    "nct-pot": {
+      "command": "/Users/rahul/miniforge3/bin/nct-pot",
+      "args": ["mcp"]
+    }
+  }
+}
+```
 
 **Exposed tools:**
 - `search_drugs(query, limit)` — Search drugs by name or synonym
@@ -85,19 +129,6 @@ The `nct-pot mcp` command starts a [Model Context Protocol](https://modelcontext
 - `search_combinations(class1, class2)` — Find drug combinations
 - `get_drug_details(drug_id)` — Get full drug details
 - `get_stats()` — Database statistics
-
-**Example integration with Claude Desktop:**
-Add to your `claude_desktop_config.json`:
-```json
-{
-  "mcpServers": {
-    "nct-pot": {
-      "command": "nct-pot",
-      "args": ["mcp"]
-    }
-  }
-}
-```
 
 ### CLI Examples
 

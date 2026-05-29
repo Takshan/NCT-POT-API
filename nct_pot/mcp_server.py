@@ -1,11 +1,11 @@
 """MCP (Model Context Protocol) server for NCT-POT Drugs.
 
 Exposes the NCT-POT datastore as tools that AI assistants can use.
+Supports both stdio and SSE transports.
 
 Usage:
-    nct-pot mcp
-    # or
-    python -m nct_pot.mcp_server
+    nct-pot mcp                          # stdio mode
+    nct-pot serve                        # API server with /mcp SSE endpoint
 """
 
 import json
