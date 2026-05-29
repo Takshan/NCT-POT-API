@@ -235,9 +235,10 @@ The Dockerfile is based on `python:3.11-slim` and includes:
 
 ## Data Source & License
 
-The underlying dataset is the **NCT Precision Oncology Thesaurus Drugs** from the National Center for Tumor Diseases (NCT) Heidelberg, hosted at:
+The underlying dataset is the **NCT Precision Oncology Thesaurus Drugs** from the National Center for Tumor Diseases (NCT) Heidelberg.
 
-- **`https://github.com/Takshan/NCT-POT/tree/main/drugs/tsv`**
+- **Original source**: [`TMO-HD/NCT-POT`](https://github.com/TMO-HD/NCT-POT)
+- **Download mirror used by this project**: [`Takshan/NCT-POT`](https://github.com/Takshan/NCT-POT/tree/main/drugs/tsv)
 
 > **Important**: The data is released under **CC-BY-NC 4.0 International**. You must:
 > - Use it for **non-commercial** purposes only
@@ -258,15 +259,16 @@ If you use this data or API in research, cite:
 | Container restarts with `unexpected EOF` | Malformed inline `entrypoint.sh` in Dockerfile | Already patched — `entrypoint.sh` is now a standalone file |
 | `Read-only file system` during download | `docker-compose.yml` had `:ro` mount | Already patched — volume is now writable |
 | `KeyError: 'id_oncotree'` | Wrong column name in biomarker search | Already patched — uses `code_oncotree` |
-| `✗ (download failed)` for all files | Wrong GitHub org or missing `/tsv/` path | Already patched — points to `Takshan/NCT-POT` |
+| `✗ (download failed)` for all files | Wrong GitHub org or missing `/tsv/` path | Already patched — points to `Takshan/NCT-POT` (mirror of `TMO-HD/NCT-POT`) |
 | Only `drug.tsv` downloads, then script exits | `set -e` + bash arithmetic `((0))` returns 1 | Already patched — `set -e` removed from `download_data.sh` |
 
 ## License
 
-- **API Code**: MIT (or your preferred license)
+- **API Code**: MIT 
 - **NCT-POT Data**: CC-BY-NC 4.0 International (non-commercial use only)
 
 ## Contact
 
-- Upstream data repository: [`Takshan/NCT-POT`](https://github.com/Takshan/NCT-POT)
-- API issues: Open an issue in this repository
+- **Original data repository**: [`TMO-HD/NCT-POT`](https://github.com/TMO-HD/NCT-POT)
+- **Download mirror**: [`Takshan/NCT-POT`](https://github.com/Takshan/NCT-POT)
+- **API issues**: Open an issue in this repository
