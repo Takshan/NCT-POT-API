@@ -21,9 +21,11 @@ dependencies = [
 [project.optional-dependencies]
 notebook = [
     "jupyter",
+    "notebook",
     "matplotlib",
     "seaborn",
     "networkx",
+    "numpy",
 ]
 dev = [
     "pytest",

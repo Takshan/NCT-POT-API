@@ -32,13 +32,16 @@ open http://localhost:8000/docs
 ### Local Installation
 
 ```bash
-# Install package + dependencies
+# 1. Install dependencies
+pip install -r requirements.txt
+
+# Or install the package in editable mode
 pip install -e ".[notebook]"
 
-# Download data
+# 2. Download data
 nct-pot download --output-dir ./data
 
-# Start the API server
+# 3. Start the API server
 nct-pot serve
 
 # Or run tests
