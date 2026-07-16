@@ -361,19 +361,6 @@ If you use this data or API in research, cite:
 
 ---
 
-## Troubleshooting
-
-| Symptom | Cause | Fix |
-|---------|-------|-----|
-| `SyntaxError: illegal target for annotation` | Invalid `@` in dataclass field names | Already patched — pull latest code |
-| Container restarts with `unexpected EOF` | Malformed inline `entrypoint.sh` in Dockerfile | Already patched — `entrypoint.sh` is now a standalone file |
-| `Read-only file system` during download | `docker-compose.yml` had `:ro` mount | Already patched — volume is now writable |
-| `KeyError: 'id_oncotree'` | Wrong column name in biomarker search | Already patched — uses `code_oncotree` |
-| `✗ (download failed)` for all files | Wrong GitHub org or missing `/tsv/` path | Already patched — points to `Takshan/NCT-POT` (mirror of `TMO-HD/NCT-POT`) |
-| Only `drug.tsv` downloads, then script exits | `set -e` + bash arithmetic `((0))` returns 1 | Already patched — `set -e` removed from `download_data.sh` |
-
----
-
 ## License
 
 - **API Code**: MIT 
